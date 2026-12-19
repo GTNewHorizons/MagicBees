@@ -1,10 +1,17 @@
 package magicbees.tileentity;
 
-import java.util.stream.Collectors;
+import java.util.List;
+import java.util.Map;
 
 import net.minecraft.item.ItemStack;
 import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.ChatComponentText;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ChatStyle;
 import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.IChatComponent;
+
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
 
 import forestry.api.apiculture.IBee;
 import forestry.api.apiculture.IBeeHousing;
@@ -13,6 +20,7 @@ import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.metatileentity.BaseMetaTileEntity;
 import gregtech.common.tileentities.machines.basic.MTEIndustrialApiary;
+import thaumcraft.api.aspects.Aspect;
 
 public class TileEntityApimancersDrainerGT extends TileEntityApimancersDrainerCommon
         implements IGregTechDeviceInformation {
@@ -23,17 +31,28 @@ public class TileEntityApimancersDrainerGT extends TileEntityApimancersDrainerCo
     }
 
     @Override
-    public String[] getInfoData() {
-        String aspects = essentia.aspects.entrySet().stream()
-                .map(
-                        e -> EnumChatFormatting.LIGHT_PURPLE + e.getKey().getName()
-                                + ": "
-                                + EnumChatFormatting.GREEN
-                                + e.getValue())
-                .collect(Collectors.joining(EnumChatFormatting.RESET + ", " + EnumChatFormatting.RESET));
+    public void getInfoData(List<IChatComponent> info) {
+        info.add(
+                new ChatComponentTranslation("tile.apimancersDrainer.name")
+                        .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.DARK_PURPLE)));
+        info.add(
+                aspect != null ? new ChatComponentTranslation("magicbees.scanner.drainer.attuned", aspect.getName())
+                        : new ChatComponentTranslation("magicbees.scanner.drainer.not_attuned"));
+        info.add(new ChatComponentTranslation("magicbees.scanner.drainer.stored"));
 
-        return new String[] { EnumChatFormatting.DARK_PURPLE + "Apimancer's Drainer" + EnumChatFormatting.RESET,
-                aspect != null ? "Attuned: " + aspect.getName() : "Not attuned", "Stored Essentia:", aspects };
+        // Aspect names are Thaumcraft's Latin names, the same in every language
+        IChatComponent aspects = new ChatComponentText("");
+        for (Map.Entry<Aspect, Integer> e : essentia.aspects.entrySet()) {
+            if (!aspects.getSiblings().isEmpty()) aspects.appendText(", ");
+            aspects.appendSibling(
+                    new ChatComponentText(e.getKey().getName())
+                            .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.LIGHT_PURPLE)));
+            aspects.appendText(": ");
+            aspects.appendSibling(
+                    new ChatComponentNumber(e.getValue())
+                            .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN)));
+        }
+        info.add(aspects);
     }
 
     @Override
