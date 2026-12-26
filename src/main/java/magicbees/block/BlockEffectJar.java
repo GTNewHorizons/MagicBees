@@ -92,7 +92,7 @@ public class BlockEffectJar extends BlockContainer {
                 entityItem.motionZ = world.rand.nextGaussian() * 0.05f;
 
                 world.spawnEntityInWorld(entityItem);
-                stack.stackSize = 0;
+                jar.setInventorySlotContents(0, null);
             }
         }
     }
