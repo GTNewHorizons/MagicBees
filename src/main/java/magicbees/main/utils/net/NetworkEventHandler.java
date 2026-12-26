@@ -5,14 +5,12 @@ import java.io.IOException;
 
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
-import net.minecraft.network.NetHandlerPlayServer;
 import net.minecraft.tileentity.TileEntity;
 
 import cpw.mods.fml.common.FMLCommonHandler;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.common.network.FMLEventChannel;
 import cpw.mods.fml.common.network.FMLNetworkEvent.ClientCustomPacketEvent;
-import cpw.mods.fml.common.network.FMLNetworkEvent.ServerCustomPacketEvent;
 import cpw.mods.fml.common.network.NetworkRegistry;
 import cpw.mods.fml.common.network.internal.FMLProxyPacket;
 import io.netty.buffer.ByteBuf;
@@ -47,11 +45,7 @@ public class NetworkEventHandler {
         channel.register(this);
     }
 
-    @SubscribeEvent
-    public void onPacket(ServerCustomPacketEvent event) {
-        this.parseAndDispatchPacket(event.packet.payload(), ((NetHandlerPlayServer) event.handler).playerEntity);
-    }
-
+    // Only the server sends on this channel
     @SubscribeEvent
     public void onPacket(ClientCustomPacketEvent event) {
         this.parseAndDispatchPacket(event.packet.payload(), null);

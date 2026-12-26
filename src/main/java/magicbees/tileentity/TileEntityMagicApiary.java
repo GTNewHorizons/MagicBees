@@ -206,7 +206,9 @@ public class TileEntityMagicApiary extends TileEntity implements ISidedInventory
 
     @Override
     public boolean isUseableByPlayer(EntityPlayer entityPlayer) {
-        return entityPlayer.getDistanceSq(xCoord + 0.5, yCoord + 0.5, zCoord + 0.5) <= 64;
+        return entityPlayer.worldObj == worldObj
+                && entityPlayer.getDistanceSq(xCoord + 0.5, yCoord + 0.5, zCoord + 0.5) <= 64
+                && worldObj.getTileEntity(xCoord, yCoord, zCoord) == this;
     }
 
     @Override
